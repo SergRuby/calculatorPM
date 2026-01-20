@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Калькулятор длительности проекта с автоматической оценкой рисков на основе PMBOK, Agile и Scrum практик">
+    <meta name="keywords" content="калькулятор проекта, оценка рисков, управление проектами, планирование">
+    <title>Калькулятор длительности проекта | Продвинутая оценка рисков</title>
+    <link rel="icon" type="image/jpg" href="C:\Users\skosarev\Desktop\Calculator\iconscalculator.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Добавляем библиотеку SheetJS для экспорта в Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header" role="banner">
+            <div class="header-content">
+                <h1 class="header-title">
+                    <i class="fas fa-chart-network" aria-hidden="true"></i>
+                    Калькулятор длительности проекта
+                </h1>
+                <p class="header-subtitle">
+                    Продвинутая оценка сроков с учетом неопределенности и рисков
+                </p>
+                <div class="header-badges">
+                    <span class="badge">PMBOK</span>
+                    <span class="badge">Agile</span>
+                    <span class="badge">Scrum</span>
+                    <span class="badge">PERT</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content" role="main">
+            <div class="content-grid">
+                <!-- Первая строка: Параметры проекта и Анализ рисков -->
+                <section class="card card-large" id="input-section" aria-labelledby="input-title">
+                    <div class="card-header">
+                        <h2 id="input-title" class="card-title">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
+                            Параметры проекта
+                        </h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <form id="project-form" class="project-form">
+                            <!-- Основные часы -->
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="analysis-hours" class="input-label">
+                                        <span class="label-text">Аналитика и проектирование</span>
+                                        <span class="risk-badge" role="note">Риск: 30-50%</span>
+                                    </label>
+                                    <div class="input-with-unit">
+                                        <input 
+                                            type="number" 
+                                            id="analysis-hours" 
+                                            class="form-input"
+                                            min="0" 
+                                            max="2000" 
+                                            step="1" 
+                                            value="40"
+                                            required
+                                            aria-describedby="analysis-help"
+                                        >
+                                        <span class="input-unit">часов</span>
+                                    </div>
+                                    <div id="analysis-help" class="input-help">
+                                        Сбор требований, проектирование архитектуры, документация
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="development-hours" class="input-label">
+                                        <span class="label-text">Разработка и кодирование</span>
+                                        <span class="risk-badge" role="note">Риск: 40-70%</span>
+                                    </label>
+                                    <div class="input-with-unit">
+                                        <input 
+                                            type="number" 
+                                            id="development-hours" 
+                                            class="form-input"
+                                            min="0" 
+                                            max="2000" 
+                                            step="1" 
+                                            value="120"
+                                            required
+                                            aria-describedby="development-help"
+                                        >
+                                        <span class="input-unit">часов</span>
+                                    </div>
+                                    <div id="development-help" class="input-help">
+                                        Написание кода, отладка, рефакторинг, код-ревью
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="testing-hours" class="input-label">
+                                        <span class="label-text">Тестирование и верификация</span>
+                                        <span class="risk-badge" role="note">Риск: 25-45%</span>
+                                    </label>
+                                    <div class="input-with-unit">
+                                        <input 
+                                            type="number" 
+                                            id="testing-hours" 
+                                            class="form-input"
+                                            min="0" 
+                                            max="2000" 
+                                            step="1" 
+                                            value="60"
+                                            required
+                                            aria-describedby="testing-help"
+                                        >
+                                        <span class="input-unit">часов</span>
+                                    </div>
+                                    <div id="testing-help" class="input-help">
+                                        Тестирование, баг-фиксинг, приемочные испытания
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Дополнительные параметры -->
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="work-hours-per-day" class="input-label">
+                                        <span class="label-text">Рабочих часов в день</span>
+                                    </label>
+                                    <div class="input-with-unit">
+                                        <input 
+                                            type="number" 
+                                            id="work-hours-per-day" 
+                                            class="form-input"
+                                            min="1" 
+                                            max="12" 
+                                            step="0.5" 
+                                            value="6"
+                                            required
+                                            aria-describedby="work-hours-help"
+                                        >
+                                        <span class="input-unit">часов</span>
+                                    </div>
+                                    <div id="work-hours-help" class="input-help">
+                                        Учитывайте перерывы, встречи и рутинные задачи
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="team-size" class="input-label">
+                                        <span class="label-text">Размер команды</span>
+                                    </label>
+                                    <select id="team-size" class="form-select" aria-describedby="team-size-help">
+                                        <option value="1">1 человек (один разработчик)</option>
+                                        <option value="2-5" selected>2-5 человек (малая команда)</option>
+                                        <option value="6-10">6-10 человек (средняя команда)</option>
+                                        <option value="11+">11+ человек (большая команда)</option>
+                                    </select>
+                                    <div id="team-size-help" class="input-help">
+                                        Влияет на коммуникационные издержки
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="tech-novelty" class="input-label">
+                                        <span class="label-text">Новизна технологий</span>
+                                    </label>
+                                    <select id="tech-novelty" class="form-select" aria-describedby="tech-novelty-help">
+                                        <option value="known" selected>Известный стек</option>
+                                        <option value="partial">Частично новый</option>
+                                        <option value="new">Полностью новый</option>
+                                    </select>
+                                    <div id="tech-novelty-help" class="input-help">
+                                        Влияет на время изучения и риски
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="project-type" class="input-label">
+                                        <span class="label-text">Тип проекта</span>
+                                    </label>
+                                    <select id="project-type" class="form-select" aria-describedby="project-type-help">
+                                        <option value="greenfield" selected>Зеленый (новый проект)</option>
+                                        <option value="legacy">Легаси (доработка)</option>
+                                        <option value="integration">Интеграция (API/сервисы)</option>
+                                    </select>
+                                    <div id="project-type-help" class="input-help">
+                                        Определяет характерные риски
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="dependencies" class="input-label">
+                                        <span class="label-text">Внешние зависимости</span>
+                                    </label>
+                                    <select id="dependencies" class="form-select" aria-describedby="dependencies-help">
+                                        <option value="none" selected>Нет зависимостей</option>
+                                        <option value="internal">Внутренние (другие команды)</option>
+                                        <option value="external">Внешние (поставщики)</option>
+                                        <option value="third-party">Сторонние (API/сервисы)</option>
+                                    </select>
+                                    <div id="dependencies-help" class="input-help">
+                                        Влияют на предсказуемость сроков
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- PERT оценка (опционально) -->
+                            <div class="card-subsection">
+                                <h3 class="subsection-title">
+                                    <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                                    Трехточечная оценка (PERT) - опционально
+                                </h3>
+                                <div class="input-row">
+                                    <div class="input-group compact">
+                                        <label for="optimistic" class="input-label">Оптимистичный сценарий (%)</label>
+                                        <input type="number" id="optimistic" class="form-input" min="50" max="90" step="1" value="80">
+                                    </div>
+                                    <div class="input-group compact">
+                                        <label for="pessimistic" class="input-label">Пессимистичный сценарий (%)</label>
+                                        <input type="number" id="pessimistic" class="form-input" min="110" max="200" step="1" value="160">
+                                    </div>
+                                </div>
+                                <div class="input-help">
+                                    Укажите, насколько может сократиться или увеличиться время относительно базовой оценки
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" id="reset-btn" class="btn btn-secondary">
+                                    <i class="fas fa-redo" aria-hidden="true"></i>
+                                    Сбросить
+                                </button>
+                                <button type="button" id="save-btn" class="btn btn-primary">
+                                    <i class="fas fa-save" aria-hidden="true"></i>
+                                    Сохранить
+                                </button>
+                                <button type="button" id="export-btn" class="btn btn-outline">
+                                    <i class="fas fa-download" aria-hidden="true"></i>
+                                    Экспорт в Excel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Секция оценки рисков -->
+                <section class="card" id="risk-section" aria-labelledby="risk-title">
+                    <div class="card-header">
+                        <h2 id="risk-title" class="card-title">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            Анализ рисков и неопределенности
+                        </h2>
+                        <div class="risk-indicator">
+                            <span class="risk-level" id="risk-level-indicator">🟡 Средний риск</span>
+                            <div class="risk-meter">
+                                <div class="risk-meter-fill" id="risk-meter-fill" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Детализация рисков -->
+                        <div class="risk-breakdown">
+                            <h3 class="breakdown-title">Детализация рисков по направлениям</h3>
+                            <div class="risk-factors">
+                                <article class="risk-factor" id="analysis-risk-factor">
+                                    <header class="risk-factor-header">
+                                        <h4 class="risk-factor-title">Аналитика и проектирование</h4>
+                                        <span class="risk-value" id="analysis-risk-value">40%</span>
+                                    </header>
+                                    <div class="risk-factor-body">
+                                        <div class="risk-factors-list" id="analysis-factors-list">
+                                            <!-- Динамически генерируемые факторы риска -->
+                                        </div>
+                                        <div class="risk-total" id="analysis-risk-total">
+                                            <strong>Итого:</strong> 16 часов дополнительно
+                                        </div>
+                                    </div>
+                                </article>
+                                
+                                <article class="risk-factor risk-factor-development" id="development-risk-factor">
+                                    <header class="risk-factor-header">
+                                        <h4 class="risk-factor-title">Разработка и кодирование</h4>
+                                        <span class="risk-value" id="development-risk-value">55%</span>
+                                    </header>
+                                    <div class="risk-factor-body">
+                                        <div class="risk-factors-list" id="development-factors-list">
+                                            <!-- Динамически генерируемые факторы риска -->
+                                        </div>
+                                        <div class="risk-total" id="development-risk-total">
+                                            <strong>Итого:</strong> 66 часов дополнительно
+                                        </div>
+                                    </div>
+                                </article>
+                                
+                                <article class="risk-factor risk-factor-testing" id="testing-risk-factor">
+                                    <header class="risk-factor-header">
+                                        <h4 class="risk-factor-title">Тестирование и верификация</h4>
+                                        <span class="risk-value" id="testing-risk-value">35%</span>
+                                    </header>
+                                    <div class="risk-factor-body">
+                                        <div class="risk-factors-list" id="testing-factors-list">
+                                            <!-- Динамически генерируемые факторы риска -->
+                                        </div>
+                                        <div class="risk-total" id="testing-risk-total">
+                                            <strong>Итого:</strong> 21 час дополнительно
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                        
+                        <!-- Общие риски проекта -->
+                        <div class="project-risks">
+                            <h3 class="risks-title">Общие риски проекта</h3>
+                            <div class="risks-grid" id="project-risks-grid">
+                                <!-- Динамически генерируемые общие риски -->
+                            </div>
+                        </div>
+                        
+                        <!-- Рекомендации -->
+                        <div class="recommendations" id="recommendations-section">
+                            <h3 class="recommendations-title">
+                                <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                                Рекомендации по снижению рисков
+                            </h3>
+                            <div class="recommendations-list" id="recommendations-list">
+                                <!-- Динамически генерируемые рекомендации -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Секция результатов (на отдельной строке) -->
+                <section class="card card-results" id="results-section" aria-labelledby="results-title">
+                    <div class="card-header">
+                        <h2 id="results-title" class="card-title">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            Итоговый расчет с учетом неопределенности
+                        </h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Основные результаты -->
+                        <div class="results-main">
+                            <div class="results-grid">
+                                <article class="result-item result-item-highlight" id="base-effort-result">
+                                    <div class="result-label">Базовая трудоемкость</div>
+                                    <div class="result-value" id="base-effort-value">220</div>
+                                    <div class="result-unit">часов</div>
+                                </article>
+                                
+                                <article class="result-item" id="risk-effort-result">
+                                    <div class="result-label">Дополнительно на риски</div>
+                                    <div class="result-value" id="risk-effort-value">103</div>
+                                    <div class="result-unit">часов</div>
+                                </article>
+                                
+                                <article class="result-item result-item-main" id="total-effort-result">
+                                    <div class="result-label">Итоговая длительность</div>
+                                    <div class="result-value" id="total-effort-value">323</div>
+                                    <div class="result-unit">часов</div>
+                                </article>
+                                
+                                <article class="result-item result-item-days" id="work-days-result">
+                                    <div class="result-label">В рабочих днях</div>
+                                    <div class="result-value" id="work-days-value">53.8</div>
+                                    <div class="result-unit">дней</div>
+                                </article>
+                            </div>
+                        </div>
+                        
+                        <!-- Вероятностный анализ -->
+                        <div class="probability-analysis">
+                            <h3 class="analysis-title">
+                                <i class="fas fa-chart-area" aria-hidden="true"></i>
+                                Вероятностный анализ (PERT)
+                            </h3>
+                            <div class="probability-grid">
+                                <div class="probability-item">
+                                    <div class="probability-label">P50 (50% вероятность)</div>
+                                    <div class="probability-value" id="prob-p50">323 ч</div>
+                                    <div class="probability-bar" style="width: 50%"></div>
+                                </div>
+                                <div class="probability-item">
+                                    <div class="probability-label">P75 (75% вероятность)</div>
+                                    <div class="probability-value" id="prob-p75">355 ч</div>
+                                    <div class="probability-bar" style="width: 75%"></div>
+                                </div>
+                                <div class="probability-item">
+                                    <div class="probability-label">P90 (90% вероятность)</div>
+                                    <div class="probability-value" id="prob-p90">387 ч</div>
+                                    <div class="probability-bar" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <div class="probability-distribution" id="probability-distribution">
+                                <!-- График распределения вероятностей -->
+                            </div>
+                        </div>
+                        
+                        <!-- Распределение времени -->
+                        <div class="distribution-section">
+                            <div class="formula-box">
+                                <h4 class="formula-title">Формула расчета с рисками:</h4>
+                                <div class="formula" id="formula-display">
+                                    Итог = Базовая трудоемкость × (1 + ΣКоэффициентов риска)<br>
+                                    <span id="formula-details">220 × (1 + 0.47) = 323 часа</span>
+                                </div>
+                            </div>
+                            
+                            <div class="distribution-box">
+                                <h4 class="distribution-title">Распределение времени:</h4>
+                                <div class="time-distribution" id="time-distribution" role="img" aria-label="Графическое распределение времени по категориям">
+                                    <!-- Динамически генерируемые сегменты -->
+                                </div>
+                                <div class="distribution-legend" id="distribution-legend"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Буферы Critical Chain -->
+                        <div class="buffers-section">
+                            <h4 class="buffers-title">
+                                <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                                Рекомендуемые буферы (Critical Chain)
+                            </h4>
+                            <div class="buffers-grid" id="buffers-grid">
+                                <!-- Динамически генерируемые буферы -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer" role="contentinfo">
+            <div class="footer-content">
+                <p class="footer-text">
+                    © 2026 Калькулятор длительности проекта | PMBOK, Agile, Scrum, PERT методологии
+                </p>
+                <p class="footer-disclaimer">
+                    Все расчеты выполняются локально в вашем браузере. Данные не передаются на сервер.
+                    <br>Точность зависит от качества введенных данных.
+                </p>
+            </div>
+        </footer>
+
+        <!-- Уведомления -->
+        <div id="notification" class="notification" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
